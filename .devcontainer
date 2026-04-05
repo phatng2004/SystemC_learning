@@ -1,1 +1,28 @@
+FROM ubuntu:22.04
 
+# Tránh các câu hỏi xác nhận khi cài đặt
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Cài đặt công cụ biên dịch
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    cmake \
+    git \
+    wget \
+    tar \
+    python3 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Cài đặt SystemC 2.3.3
+WORKDIR /opt
+RUN wget https://www.accellera.org/images/downloads/standards/systemc/systemc-2.3.3.gz \
+    && tar -xvf systemc-2.3.3.gz \
+    && cd systemc-2.3.3 \
+    && mkdir objdir && cd objdir \
+    && ../configure --prefix=/usr/local/systemc-2.3.3 \
+    && make -j$(nproc) \
+    && make install
+
+# Thiết lập biến môi trường để g++ tìm thấy thư viện
+ENV SYSTEMC_HOME=/usr/local/systemc-2.3.3
+ENV LD_LIBRARY_PATH=$SYSTEMC_HOME/lib-linux64
